@@ -9,7 +9,6 @@ import {PartyName} from '../../../src/common/turmoil/PartyName';
 import {Mine} from '../../../src/server/cards/base/Mine';
 import {Research} from '../../../src/server/cards/base/Research';
 import {ScienceCountercurrent} from '../../../src/server/cards/commission/ScienceCountercurrent';
-import {OrOptions} from '../../../src/server/inputs/OrOptions';
 import {SelectCard} from '../../../src/server/inputs/SelectCard';
 import {SelectPayment} from '../../../src/server/inputs/SelectPayment';
 import {cast} from '../../../src/common/utils/utils';
@@ -24,7 +23,9 @@ describe('ScienceCountercurrent', () => {
     expect(card.cost).to.eq(15);
     expect(card.tags).to.deep.eq([Tag.SCIENCE]);
     expect(card.resourceType).to.eq(CardResource.SCIENCE);
-    expect(card.victoryPoints).to.eq(1);
+    expect(card.victoryPoints).to.be.undefined;
+    const [, player] = testGame(1);
+    expect(card.getVictoryPoints(player)).to.eq(0);
     expect(card.requirements).to.have.length(1);
     expect(card.requirements[0]).to.have.property('party', PartyName.REDS);
     expect(card.metadata.cardNumber).to.eq('XB87');
@@ -47,7 +48,7 @@ describe('ScienceCountercurrent', () => {
     expect(card.canPlay(delegatePlayer)).to.be.true;
   });
 
-  it('offers one choice for a multi-step actual TR increase and logs the source once', () => {
+  it('adds one science resource for a multi-step actual TR increase and logs the source once', () => {
     const card = new ScienceCountercurrent();
     const [game, player] = testGame(2, {turmoilExtension: true});
     setRulingParty(game, PartyName.MARS);
@@ -60,19 +61,13 @@ describe('ScienceCountercurrent', () => {
     expect(player.terraformRating).to.eq(before + 3);
 
     runAllActions(game);
-    const options = cast(player.popWaitingFor(), OrOptions);
-    expect(options.options).to.have.length(2);
-    expect(options.options[0].title).to.eq('降低 1 级 M€ 产量，在本卡增加 1 个科学资源');
-    expect(options.options[1].title).to.eq('跳过');
-    options.options[0].cb();
 
-    expect(player.production.megacredits).to.eq(-1);
+    expect(player.production.megacredits).to.eq(0);
     expect(card.resourceCount).to.eq(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry).includes(`because of ${card.name}`))).to.have.length(1);
     expect(game.gameLog.filter((entry) => formatMessage(entry).includes(`added 1 Science to ${card.name} from ${card.name}`))).to.have.length(1);
   });
 
-  it('can skip the production decrease without changing resources or logging a source effect', () => {
+  it('does not require a production decrease to add the resource', () => {
     const card = new ScienceCountercurrent();
     const [game, player] = testGame(2, {turmoilExtension: true});
     setRulingParty(game, PartyName.MARS);
@@ -82,12 +77,10 @@ describe('ScienceCountercurrent', () => {
 
     player.increaseTerraformRating();
     runAllActions(game);
-    const options = cast(player.popWaitingFor(), OrOptions);
-    options.options[1].cb();
 
     expect(player.production.megacredits).to.eq(0);
-    expect(card.resourceCount).to.eq(0);
-    expect(game.gameLog.filter((entry) => formatMessage(entry).includes(card.name))).to.be.empty;
+    expect(card.resourceCount).to.eq(1);
+    expect(game.gameLog.filter((entry) => formatMessage(entry).includes(`added 1 Science to ${card.name} from ${card.name}`))).to.have.length(1);
   });
 
   it('only triggers for its owner', () => {
@@ -105,7 +98,7 @@ describe('ScienceCountercurrent', () => {
     expect(card.resourceCount).to.eq(0);
   });
 
-  it('does not offer the effect at the minimum M€ production', () => {
+  it('still adds the effect at the minimum M€ production', () => {
     const card = new ScienceCountercurrent();
     const [game, player] = testGame(2, {turmoilExtension: true});
     setRulingParty(game, PartyName.MARS);
@@ -119,7 +112,7 @@ describe('ScienceCountercurrent', () => {
     expect(player.terraformRating).to.eq(before + 1);
     expect(player.getWaitingFor()).to.be.undefined;
     expect(player.production.megacredits).to.eq(-5);
-    expect(card.resourceCount).to.eq(0);
+    expect(card.resourceCount).to.eq(1);
   });
 
   it('does not trigger when Preservation Program blocks the actual increase', () => {
@@ -159,14 +152,12 @@ describe('ScienceCountercurrent', () => {
     const payment = cast(player.popWaitingFor(), SelectPayment);
     payment.cb(Payment.of({megacredits: 3}));
     expect(player.terraformRating).to.eq(before + 1);
-    expect(card.resourceCount).to.eq(0);
+    expect(card.resourceCount).to.eq(1);
 
     runAllActions(game);
-    const options = cast(player.popWaitingFor(), OrOptions);
-    options.options[0].cb();
 
     expect(player.megaCredits).to.eq(0);
-    expect(player.production.megacredits).to.eq(-1);
+    expect(player.production.megacredits).to.eq(0);
     expect(card.resourceCount).to.eq(1);
   });
 

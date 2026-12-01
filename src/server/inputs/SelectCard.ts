@@ -75,14 +75,14 @@ export class SelectCard<T extends ICard> extends BasePlayerInput<ReadonlyArray<T
     if (input.cards.length > this.config.max) {
       throw new UnexpectedInput('Too many cards selected');
     }
-    const cards = [];
+    const cards = new Set<T>();
     for (const cardName of input.cards) {
-      const {card, idx} = getCardFromPlayerInput(this.cards, cardName);
-      cards.push(card);
+      const {card, idx} = getCardFromPlayerInput(this.cards, cardName, cards);
       if (this.config.enabled?.[idx] === false) {
         throw new InputError(`${cardName} is not available`);
       }
+      cards.add(card);
     }
-    return this.cb(cards);
+    return this.cb([...cards]);
   }
 }

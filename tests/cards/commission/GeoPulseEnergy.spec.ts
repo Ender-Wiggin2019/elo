@@ -4,6 +4,7 @@ import {Tag} from '../../../src/common/cards/Tag';
 import {Phase} from '../../../src/common/Phase';
 import {TileType} from '../../../src/common/TileType';
 import {SpaceType} from '../../../src/common/boards/SpaceType';
+import {SpaceBonus} from '../../../src/common/boards/SpaceBonus';
 import {Payment} from '../../../src/common/inputs/Payment';
 import {GeoPulseEnergy} from '../../../src/server/cards/commission/GeoPulseEnergy';
 import {IGame} from '../../../src/server/IGame';
@@ -43,9 +44,9 @@ describe('GeoPulseEnergy', () => {
     runAllActions(game);
   }
 
-  it('is registered with 42 M€, building and power tags, and no free production or VP', () => {
+  it('is registered with 43 M€, building and power tags, and no free production or VP', () => {
     expect(newCorporationCard(CardName.GEOPULSE_ENERGY)).instanceOf(GeoPulseEnergy);
-    expect(card.startingMegaCredits).eq(42);
+    expect(card.startingMegaCredits).eq(43);
     expect(card.tags).deep.eq([Tag.BUILDING, Tag.POWER]);
     expect(card.getVictoryPoints(player)).eq(0);
     expect(card.metadata.cardNumber).eq('XB99');
@@ -70,6 +71,7 @@ describe('GeoPulseEnergy', () => {
     expect(space.tile?.tileType).eq(TileType.NATURAL_PRESERVE);
     expect(space.tile?.card).eq(CardName.GEOPULSE_ENERGY);
     expect(space.player).eq(player);
+    expect(space.adjacency).deep.eq({bonus: [SpaceBonus.MEGACREDITS]});
     expect(player.production.megacredits).eq(0);
     expect(card.getVictoryPoints(player)).eq(0);
     pay(Payment.of({megacredits: 5}));

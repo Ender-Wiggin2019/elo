@@ -25,8 +25,8 @@ export class TerraformingRobots extends Card implements IProjectCard, IActionCar
       name: CardName.TERRAFORMING_ROBOTS_COMMISSION,
       type: CardType.ACTIVE,
       tags: [Tag.POWER, Tag.BUILDING],
-      cost: 12,
-      requirements: {tag: Tag.POWER, count: 2},
+      cost: 10,
+      requirements: {tag: Tag.POWER, count: 1},
 
       metadata: {
         cardNumber: 'XB72',
@@ -40,7 +40,7 @@ export class TerraformingRobots extends Card implements IProjectCard, IActionCar
               .temperature(1, {size: Size.SMALL}).or(Size.SMALL).oxygen(1, {size: Size.SMALL});
           });
         }),
-        description: 'Requires 2 power tags.',
+        description: 'Requires 1 power tag.',
       },
     });
   }

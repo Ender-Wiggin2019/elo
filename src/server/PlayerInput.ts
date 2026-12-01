@@ -82,8 +82,8 @@ export abstract class BasePlayerInput<T> implements PlayerInput {
   }
 }
 
-export function getCardFromPlayerInput<T extends ICard|IGlobalEvent>(cards: ReadonlyArray<T>, cardName: string): {card: T, idx: number} {
-  const idx = cards.findIndex((card) => card.name === cardName);
+export function getCardFromPlayerInput<T extends ICard|IGlobalEvent>(cards: ReadonlyArray<T>, cardName: string, selected?: ReadonlySet<T>): {card: T, idx: number} {
+  const idx = cards.findIndex((card) => card.name === cardName && !selected?.has(card));
   if (idx === -1) {
     throw new Error(`Card ${cardName} not found`);
   }

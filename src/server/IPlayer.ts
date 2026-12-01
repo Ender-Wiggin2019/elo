@@ -48,6 +48,7 @@ import {UserRank} from '../common/rank/RankManager';
 export type CanAffordOptions = Partial<PaymentOptions> & {
   cost: number,
   reserveUnits?: Units,
+  reservedMicrobes?: number,
   tr?: TRSource,
   /** Represents when the action rewards the tile space more than once. */
   bonusMultiplier?: number,

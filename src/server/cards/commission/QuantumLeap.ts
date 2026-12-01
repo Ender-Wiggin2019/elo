@@ -1,6 +1,7 @@
 import {CardName} from '../../../common/cards/CardName';
 import {CardType} from '../../../common/cards/CardType';
 import {Resource} from '../../../common/Resource';
+import {AltSecondaryTag} from '../../../common/cards/render/AltSecondaryTag';
 import {IPlayer} from '../../IPlayer';
 import {Priority} from '../../deferredActions/Priority';
 import {CorporationCard} from '../corporation/CorporationCard';
@@ -9,19 +10,19 @@ import {CardRenderer} from '../render/CardRenderer';
 import {OrOptions} from '../../inputs/OrOptions';
 import {SelectOption} from '../../inputs/SelectOption';
 
-const STARTING_MEGACREDITS = 49;
+const STARTING_MEGACREDITS = 44;
 
 export class QuantumLeap extends CorporationCard {
   constructor() {
     super({
       name: CardName.QUANTUM_LEAP,
       startingMegaCredits: STARTING_MEGACREDITS,
-      behavior: {drawCard: 1},
+      behavior: {drawCard: {count: 1, type: CardType.ACTIVE}},
       metadata: {
         cardNumber: 'XB94',
-        description: `你起始拥有${STARTING_MEGACREDITS} M€和1张牌。`,
+        description: `你起始拥有${STARTING_MEGACREDITS} M€和1张蓝卡。`,
         renderData: CardRenderer.builder((b) => {
-          b.megacredits(STARTING_MEGACREDITS).cards(1);
+          b.megacredits(STARTING_MEGACREDITS).cards(1, {secondaryTag: AltSecondaryTag.BLUE});
           b.corpBox('effect', (ce) => {
             ce.effect('当你打出蓝卡时，选择获得2 M€，或立刻额外执行该卡的行动一次。此额外行动不消耗该卡本世代的正常行动次数。', (eb) => {
               eb.cards(1).asterix().startEffect.megacredits(2).or().text('行动').asterix();

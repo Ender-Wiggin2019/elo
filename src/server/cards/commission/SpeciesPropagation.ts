@@ -14,7 +14,7 @@ import {IProjectCard} from '../IProjectCard';
 import {all} from '../Options';
 import {CardRenderer} from '../render/CardRenderer';
 
-const ANIMAL_PAYMENT = 3;
+const ANIMAL_PAYMENT = 4;
 
 export class SpeciesPropagation extends Card implements IProjectCard {
   constructor() {
@@ -22,7 +22,7 @@ export class SpeciesPropagation extends Card implements IProjectCard {
       type: CardType.ACTIVE,
       name: CardName.SPECIES_PROPAGATION,
       tags: [Tag.ANIMAL],
-      cost: 11,
+      cost: 12,
       resourceType: CardResource.ANIMAL,
       victoryPoints: {resourcesHere: {}},
       requirements: {oxygen: 10},
@@ -30,7 +30,7 @@ export class SpeciesPropagation extends Card implements IProjectCard {
       metadata: {
         cardNumber: 'XB84',
         renderData: CardRenderer.builder((b) => {
-          b.effect('任意玩家打出动物或植物标签的卡（包括此卡）时，你可支付3 M€，在此卡上增加1个动物资源。', (eb) => {
+          b.effect(`任意玩家打出动物或植物标签的卡（包括此卡）时，你可支付${ANIMAL_PAYMENT} M€，在此卡上增加1个动物资源。`, (eb) => {
             eb.tag(Tag.ANIMAL, {all}).slash().tag(Tag.PLANT, {all}).startEffect.megacredits(ANIMAL_PAYMENT).arrow().resource(CardResource.ANIMAL);
           }).br;
           b.vpText('此卡上的每个动物资源计1 VP。');
@@ -88,7 +88,7 @@ export class SpeciesPropagation extends Card implements IProjectCard {
     }
 
     player.defer(() => new SelectPayment(
-      '选择支付3 M€的方式',
+      `选择支付${ANIMAL_PAYMENT} M€的方式`,
       ANIMAL_PAYMENT,
       {
         heat: player.canUseHeatAsMegaCredits,
@@ -106,7 +106,7 @@ export class SpeciesPropagation extends Card implements IProjectCard {
       return undefined;
     }
 
-    const addAnimal = new SelectOption('支付3 M€，在此卡上增加1个动物资源', '增加动物').andThen(() => {
+    const addAnimal = new SelectOption(`支付${ANIMAL_PAYMENT} M€，在此卡上增加1个动物资源`, '增加动物').andThen(() => {
       this.payForAnimal(player);
       return undefined;
     });

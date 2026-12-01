@@ -1902,6 +1902,14 @@ export class Game implements IGame, Logger {
       this.log('${0} gained ${1} M€ from ${2} ocean(s)', (b) => b.player(player).number(oceanAdjacencyBonus).number(adjacentOceanCount));
     }
 
+    // Tidal Forestry adds one plant for each ocean adjacent to a tile placed by
+    // its owner. Keep this with the normal ocean-adjacency path so it follows
+    // the same Solar-phase and board-adjacency rules as the M€ bonus above.
+    const tidalForestry = player.tableau.get(CardName.TIDAL_FORESTRY);
+    if (tidalForestry !== undefined && space.tile !== undefined && adjacentOceanCount > 0) {
+      player.stock.add(Resource.PLANTS, adjacentOceanCount, {log: true, from: {card: tidalForestry}});
+    }
+
     // TODO(kberg): these might not apply for some bonuses, e.g. Frontier Town.
     // https://boardgamegeek.com/thread/3344366/article/44658730#44658730
     if (space.tile !== undefined) {

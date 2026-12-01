@@ -72,10 +72,11 @@ describe('MeteoricAggregates', () => {
   });
 
   it('recognizes printed production across project types and excludes ordinary resource gains', () => {
-    for (const card of [new Mine(), new ArtificialPhotosynthesis(), new RoboticWorkforce(), new ScienceCountercurrent()]) {
+    for (const card of [new Mine(), new ArtificialPhotosynthesis(), new RoboticWorkforce()]) {
       expect(isProductionProject(card), card.name).is.true;
     }
     expect(isProductionProject(fakeCard({type: CardType.EVENT, behavior: {production: {plants: 1}}}))).is.true;
+    expect(isProductionProject(new ScienceCountercurrent())).is.false;
     expect(isProductionProject(new PowerInfrastructure())).is.false;
     expect(isProductionProject(new PrivateSecurity())).is.false;
     expect(isProductionProject(new PowerPlantStandardProject())).is.false;

@@ -699,6 +699,13 @@ export enum CardName {
   GREEN_EARTH_SURVEY = '🌸绿地勘测🌸',
   GEOMAGNETIC_SYMBIOSIS = '🌸地磁共生🌸',
   GEOPULSE_ENERGY = '🌸地脉能源🌸',
+  OUTER_RING_LICHEN_TREE = '🌸Outer-Ring Lichen Tree🌸',
+  QUANTUM_PREVIEW = '🌸量子预演🌸',
+  INTERPLANETARY_THINK_TANK = '🌸Interplanetary Think Tank🌸',
+  THERMAL_CLOUD_CONDENSATION = '🌸聚热凝云🌸',
+  METEOR_ENERGY_REFINING = '🌸陨能提炼🌸',
+  PLASMA_FURNACE = '🌸Plasma Furnace🌸',
+  TIDAL_FORESTRY = '🌸Tidal Forestry🌸',
 
     PLANETARY_METEOR_HARVESTERS = '星际碎屑',
     UNIQUE_ITEM_BOUNTY = '奇物丰收',

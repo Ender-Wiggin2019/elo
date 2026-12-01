@@ -46,7 +46,7 @@ describe('MiningProfitChain', () => {
 
   it('requires Unity ruling or two Unity delegates before it can be played', () => {
     expect(card.type).eq(CardType.ACTIVE);
-    expect(card.cost).eq(12);
+    expect(card.cost).eq(10);
     expect(card.tags).deep.eq([Tag.BUILDING]);
     expect(card.getVictoryPoints(player)).eq(1);
 

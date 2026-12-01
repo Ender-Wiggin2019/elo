@@ -14,8 +14,8 @@ import {SerializedCard} from '../../SerializedCard';
 import {Payment} from '../../../common/inputs/Payment';
 import {PlayerInput} from '../../PlayerInput';
 
-const DRAW_COST = 3;
-const TAG_THRESHOLD = 5;
+const DRAW_COST = 2;
+const TAG_THRESHOLD = 4;
 
 /**
  * Omni Horizon tracks tags independently from the player's normal tag count.
@@ -25,19 +25,19 @@ export class OmniHorizon extends CorporationCard {
   constructor() {
     super({
       name: CardName.OMNI_HORIZON,
-      startingMegaCredits: 47,
+      startingMegaCredits: 43,
 
       metadata: {
         cardNumber: 'XB92',
-        description: '你起始拥有47 M€。你在场上获得新的非事件标签时，获得3 M€。场上某种非万能标签每达到5的倍数时，可支付3 M€摸1张普通牌。',
+        description: '你起始拥有43 M€。你在场上获得新的非事件标签时，获得3 M€。你的场上同一种非万能标签数每达到4的倍数时，可支付2 M€摸1张普通牌。',
         renderData: CardRenderer.builder((b) => {
-          b.megacredits(47);
+          b.megacredits(43);
           b.corpBox('effect', (ce) => {
             ce.effect('当你在场上获得一种新的标签（事件牌不计）时，获得3 M€。', (eb) => {
               eb.diverseTag().startEffect.megacredits(3);
             });
-            ce.effect('场上某种非万能标签每达到5的倍数时，可支付3 M€摸1张普通牌。', (eb) => {
-              eb.text('5').diverseTag().asterix().startEffect.megacredits(-3).cards(1);
+            ce.effect('你的场上同一种非万能标签数每达到4的倍数时，可支付2 M€摸1张普通牌。', (eb) => {
+              eb.text('4').diverseTag().asterix().startEffect.megacredits(-2).cards(1);
             });
           });
         }),
@@ -48,7 +48,7 @@ export class OmniHorizon extends CorporationCard {
   /** Tags already in play when the corporation is acquired do not grant the new-tag bonus. */
   public allTags = new Set<Tag>();
 
-  /** The last five-tag threshold handled for each tag. */
+  /** The last four-tag threshold handled for each tag. */
   public data: {counts: Partial<Record<Tag, number>>} = {
     counts: {},
   };
@@ -115,7 +115,12 @@ export class OmniHorizon extends CorporationCard {
       const count = this.tagCount(player, tag);
       const tagsFromCurrentCard = tags.filter((currentTag) => currentTag === tag).length;
       const priorCount = count - tagsFromCurrentCard;
-      const lastReward = this.data.counts[tag] ?? Math.floor(priorCount / TAG_THRESHOLD) * TAG_THRESHOLD;
+      // An old save may have a marker from the former five-tag cadence. The
+      // current pre-play count is authoritative for the last threshold already
+      // reached, so never let a stale marker make the next reward retroactive.
+      const currentThreshold = Math.floor(priorCount / TAG_THRESHOLD) * TAG_THRESHOLD;
+      const savedLastReward = this.data.counts[tag];
+      const lastReward = savedLastReward === undefined ? currentThreshold : Math.max(savedLastReward, currentThreshold);
       this.data.counts[tag] = lastReward;
 
       const newRewardThreshold = lastReward + TAG_THRESHOLD;
@@ -140,7 +145,7 @@ export class OmniHorizon extends CorporationCard {
     }
 
     return new OrOptions(
-      new SelectOption('支付3 M€摸1张普通牌', '摸牌').andThen(() => {
+      new SelectOption(`支付${DRAW_COST} M€摸1张普通牌`, '摸牌').andThen(() => {
         this.payForDraw(player, tags);
         return undefined;
       }),
@@ -160,7 +165,7 @@ export class OmniHorizon extends CorporationCard {
     }
 
     player.defer(() => new SelectPayment(
-      '选择支付3 M€的方式',
+      `选择支付${DRAW_COST} M€的方式`,
       DRAW_COST,
       {
         heat: player.canUseHeatAsMegaCredits,
@@ -218,6 +223,18 @@ export class OmniHorizon extends CorporationCard {
     this.allTags = new Set(serialized.allTags ?? []);
     if (this.data === undefined || this.data.counts === undefined) {
       this.data = {counts: {}};
+    }
+
+    // Older saves recorded the last offered threshold using the former
+    // five-tag cadence (5, 10, 15, ...).  Keep the current tag count intact,
+    // but align the saved marker to the last four-tag threshold already
+    // reached. This prevents a save at five tags from jumping to nine, and
+    // also avoids offering a retroactive reward on load.
+    for (const tag of Object.keys(this.data.counts) as Array<Tag>) {
+      const count = this.data.counts[tag];
+      if (count !== undefined) {
+        this.data.counts[tag] = Math.floor(count / TAG_THRESHOLD) * TAG_THRESHOLD;
+      }
     }
   }
 }

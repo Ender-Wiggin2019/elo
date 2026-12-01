@@ -32,13 +32,14 @@ describe('QuantumLeap', () => {
     runAllActions(game);
   }
 
-  it('starts with 49 M€ and draws one card', () => {
-    expect(card.startingMegaCredits).eq(49);
+  it('starts with 44 M€ and draws one blue card', () => {
+    expect(card.startingMegaCredits).eq(44);
     expect(card.tags).is.empty;
     card.play(player);
     runAllActions(game);
     expect(player.cardsInHand).has.length(1);
-    expect(game.gameLog.map(formatMessage).filter((entry) => entry.includes('drew 1 card'))).has.length(1);
+    expect(player.cardsInHand[0].type).eq(CardType.ACTIVE);
+    expect(game.gameLog.map(formatMessage).filter((entry) => entry.startsWith('blue drew '))).has.length(1);
   });
 
   it('can choose 2 M€ instead of an available action', () => {

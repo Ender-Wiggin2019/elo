@@ -272,6 +272,17 @@ describe('SelectProjectCardToPlayRevised', () => {
     expect(saveResponse.payment).deep.eq(Payment.of({heat: 2, megacredits: 8}));
   });
 
+  it('keeps the two microbes required to place Outer-Ring Lichen Tree', async () => {
+    const wrapper = setupCardForPurchase(CardName.OUTER_RING_LICHEN_TREE, 14,
+      {megacredits: 10}, {microbes: 4}, {additionalProjectCosts: {reservedMicrobes: 2}});
+    const tester = new PaymentTester(wrapper);
+    await tester.nextTick();
+    await tester.clickPlus('microbes');
+    tester.expectPayment({microbes: 2, megacredits: 10});
+    await tester.clickSave();
+    expect(saveResponse.payment).deep.eq(Payment.of({microbes: 2, megacredits: 10}));
+  });
+
   it('using microbes', async () => {
     // Moss will cost 10. Player has 7M€ and 4 available microbes units.
     // Greedy: uses all 4 microbes (=8 MC), MC fills remaining 2.

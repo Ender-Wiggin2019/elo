@@ -22,7 +22,7 @@ describe('OmniHorizon', () => {
 
     expect(card.type).eq(CardType.CORPORATION);
     expect(card.tags).deep.eq([]);
-    expect(card.startingMegaCredits).eq(47);
+    expect(card.startingMegaCredits).eq(43);
     expect(card.metadata.cardNumber).eq('XB92');
   });
 
@@ -56,13 +56,13 @@ describe('OmniHorizon', () => {
     expect(player.megaCredits).eq(0);
   });
 
-  it('offers an unfiltered card draw at each multiple of five tags', () => {
+  it('offers an unfiltered card draw at each multiple of four tags', () => {
     const [game, player] = testGame(1, {skipInitialShuffling: true});
     const card = new OmniHorizon();
     player.playedCards.push(card);
     card.allTags.add(Tag.SCIENCE);
     player.megaCredits = 10;
-    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
+    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
 
     const handBefore = player.cardsInHand.length;
     player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
@@ -73,8 +73,8 @@ describe('OmniHorizon', () => {
     runAllActions(game);
 
     expect(player.cardsInHand).has.length(handBefore + 1);
-    expect(player.megaCredits).eq(7);
-    expect(game.gameLog.map(formatMessage).filter((message) => message.includes(`lost 3 M€ because of ${card.name}`))).has.length(1);
+    expect(player.megaCredits).eq(8);
+    expect(game.gameLog.map(formatMessage).filter((message) => message.includes(`lost 2 M€ because of ${card.name}`))).has.length(1);
   });
 
   it('remembers existing non-card tags when acquired mid-game', () => {
@@ -91,23 +91,23 @@ describe('OmniHorizon', () => {
   });
 
   for (const includeEvents of [false, true]) {
-    it(`counts five tableau tags independently of event tags (Odyssey: ${includeEvents})`, () => {
+    it(`counts four tableau tags independently of event tags (Odyssey: ${includeEvents})`, () => {
       const [game, player] = testGame(1, {skipInitialShuffling: true});
       if (includeEvents) {
         player.playedCards.push(fakeCard({name: CardName.ODYSSEY}));
       }
       player.playedCards.push(fakeCard({type: CardType.EVENT, tags: Array(4).fill(Tag.SCIENCE)}));
-      player.playedCards.push(fakeCard({tags: Array(4).fill(Tag.SCIENCE)}));
+      player.playedCards.push(fakeCard({tags: Array(3).fill(Tag.SCIENCE)}));
       const card = new OmniHorizon();
       player.playCorporationCard(card);
-      player.megaCredits = 3;
+      player.megaCredits = 2;
       player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
       runAllActions(game);
       cast(player.popWaitingFor(), OrOptions).options[0].cb();
       runAllActions(game);
       expect(player.cardsInHand).has.length(1);
       expect(player.megaCredits).eq(0);
-      expect(card.data.counts[Tag.SCIENCE]).eq(5);
+      expect(card.data.counts[Tag.SCIENCE]).eq(4);
     });
   }
 
@@ -118,8 +118,8 @@ describe('OmniHorizon', () => {
     card.allTags.add(Tag.SCIENCE);
     player.megaCredits = 0;
     player.canUseHeatAsMegaCredits = true;
-    player.heat = 3;
-    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
+    player.heat = 2;
+    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
 
     const handBefore = player.cardsInHand.length;
     player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
@@ -128,11 +128,11 @@ describe('OmniHorizon', () => {
     runAllActions(game);
 
     const payment = cast(player.popWaitingFor(), SelectPayment);
-    payment.cb(Payment.of({heat: 3}));
+    payment.cb(Payment.of({heat: 2}));
 
     expect(player.heat).eq(0);
     expect(player.cardsInHand).has.length(handBefore + 1);
-    expect(game.gameLog.map(formatMessage).filter((message) => message.includes(`lost 3 heat because of ${card.name}`))).has.length(1);
+    expect(game.gameLog.map(formatMessage).filter((message) => message.includes(`lost 2 heat because of ${card.name}`))).has.length(1);
   });
 
   it('supports Luna titanium as part of the draw payment and logs it', () => {
@@ -143,7 +143,7 @@ describe('OmniHorizon', () => {
     player.megaCredits = 1;
     player.canUseTitaniumAsMegacredits = true;
     player.titanium = 1;
-    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
+    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
 
     player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
     runAllActions(game);
@@ -158,7 +158,7 @@ describe('OmniHorizon', () => {
     expect(game.gameLog.map(formatMessage).filter((message) => message.includes(`lost 1 titanium because of ${card.name}`))).has.length(1);
   });
 
-  it('waits for a mixed Stormcraft heat payment before drawing and logging', () => {
+  it('waits for a Stormcraft floater payment before drawing and logging', () => {
     const [game, player] = testGame(1, {skipInitialShuffling: true});
     const stormcraft = new StormCraftIncorporated();
     player.playCorporationCard(new Helion());
@@ -167,9 +167,9 @@ describe('OmniHorizon', () => {
     const card = new OmniHorizon();
     player.playedCards.push(card);
     card.allTags.add(Tag.SCIENCE);
-    player.playedCards.push(fakeCard({tags: Array(4).fill(Tag.SCIENCE)}));
+    player.playedCards.push(fakeCard({tags: Array(3).fill(Tag.SCIENCE)}));
     player.megaCredits = 0;
-    player.heat = 1;
+    player.heat = 0;
     stormcraft.resourceCount = 1;
     const handBefore = player.cardsInHand.length;
 
@@ -178,17 +178,17 @@ describe('OmniHorizon', () => {
     cast(player.popWaitingFor(), OrOptions).options[0].cb();
     runAllActions(game);
     const payment = cast(player.popWaitingFor(), SelectPayment);
-    const heatPayment = cast(payment.cb(Payment.of({heat: 3})), AndOptions);
+    const heatPayment = cast(payment.cb(Payment.of({heat: 2})), AndOptions);
     expect(player.cardsInHand).has.length(handBefore);
     expect(game.gameLog.map(formatMessage).filter((entry) => entry.includes(`heat because of ${card.name}`))).is.empty;
 
-    cast(heatPayment.options[0], SelectAmount).cb(1);
+    cast(heatPayment.options[0], SelectAmount).cb(0);
     cast(heatPayment.options[1], SelectAmount).cb(1);
     heatPayment.cb(undefined);
     expect(player.heat).eq(0);
     expect(stormcraft.resourceCount).eq(0);
     expect(player.cardsInHand).has.length(handBefore + 1);
-    expect(game.gameLog.map(formatMessage).filter((entry) => entry === `blue lost 1 heat because of ${card.name}`)).has.length(1);
+    expect(game.gameLog.map(formatMessage).filter((entry) => entry.includes(`lost 2 heat because of ${card.name}`))).is.empty;
   });
 
   it('handles duplicate tags without drifting the next threshold', () => {
@@ -196,7 +196,7 @@ describe('OmniHorizon', () => {
     const card = new OmniHorizon();
     player.playedCards.push(card);
     player.megaCredits = 100;
-    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
+    player.playedCards.push(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE, Tag.SCIENCE]}));
 
     player.playCard(fakeCard({tags: [Tag.SCIENCE, Tag.SCIENCE]}));
     runAllActions(game);
@@ -204,7 +204,7 @@ describe('OmniHorizon', () => {
     runAllActions(game);
     expect(player.cardsInHand).has.length(0);
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
     }
     runAllActions(game);
@@ -220,7 +220,7 @@ describe('OmniHorizon', () => {
     const card = new OmniHorizon();
     player.playedCards.push(card);
     player.megaCredits = 10;
-    player.tags.extraScienceTags = 4;
+    player.tags.extraScienceTags = 3;
     card.allTags.add(Tag.SCIENCE);
 
     player.tags.extraScienceTags++;
@@ -230,15 +230,44 @@ describe('OmniHorizon', () => {
 
     const serialized = serializeCorporationCard(card);
     expect(serialized.allTags).deep.eq([Tag.SCIENCE]);
-    expect(serialized.data).deep.eq({counts: {[Tag.SCIENCE]: 5}});
+    expect(serialized.data).deep.eq({counts: {[Tag.SCIENCE]: 4}});
 
     const restored = cast(deserializeCorporationCard(serialized), OmniHorizon);
     expect(Array.from(restored.allTags)).deep.eq([Tag.SCIENCE]);
-    expect(restored.data).deep.eq({counts: {[Tag.SCIENCE]: 5}});
+    expect(restored.data).deep.eq({counts: {[Tag.SCIENCE]: 4}});
 
     const serializedPlayer = player.serialize();
     const restoredPlayer = Player.deserialize(serializedPlayer);
     const restoredCard = cast(restoredPlayer.playedCards.get(CardName.OMNI_HORIZON), OmniHorizon);
     expect(Array.from(restoredCard.allTags)).deep.eq([Tag.SCIENCE]);
+  });
+
+  it('migrates old five-tag markers without retroactive or shifted rewards', () => {
+    const [game, player] = testGame(1, {skipInitialShuffling: true});
+    const serialized = {
+      name: CardName.OMNI_HORIZON,
+      resourceCount: 0,
+      isDisabled: false,
+      allTags: [Tag.SCIENCE],
+      data: {counts: {[Tag.SCIENCE]: 5, [Tag.EARTH]: 10, [Tag.MARS]: 15}},
+    };
+    const card = cast(deserializeCorporationCard(serialized), OmniHorizon);
+
+    expect(card.data).deep.eq({counts: {[Tag.SCIENCE]: 4, [Tag.EARTH]: 8, [Tag.MARS]: 12}});
+    player.playedCards.push(card);
+    player.playedCards.push(fakeCard({tags: Array(8).fill(Tag.SCIENCE)}));
+    player.megaCredits = 2;
+
+    // The old marker was 5, while the current pre-play count is already 8.
+    // Counts 9 through 11 must not offer a retroactive draw; 12 is the next
+    // current-cadence threshold.
+    for (let i = 0; i < 3; i++) {
+      player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
+      runAllActions(game);
+      expect(player.popWaitingFor()).to.be.undefined;
+    }
+    player.playCard(fakeCard({tags: [Tag.SCIENCE]}));
+    runAllActions(game);
+    expect(player.popWaitingFor()).instanceOf(OrOptions);
   });
 });

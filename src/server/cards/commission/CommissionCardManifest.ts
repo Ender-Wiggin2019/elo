@@ -81,6 +81,13 @@ import {CloudHorizonPolitics} from './CloudHorizonPolitics';
 import {GreenEarthSurvey} from './GreenEarthSurvey';
 import {GeomagneticSymbiosis} from './GeomagneticSymbiosis';
 import {GeoPulseEnergy} from './GeoPulseEnergy';
+import {OuterRingLichenTree} from './OuterRingLichenTree';
+import {QuantumPreview} from './QuantumPreview';
+import {InterplanetaryThinkTank} from './InterplanetaryThinkTank';
+import {ThermalCloudCondensation} from './ThermalCloudCondensation';
+import {MeteorEnergyRefining} from './MeteorEnergyRefining';
+import {PlasmaFurnace} from './PlasmaFurnace';
+import {TidalForestry} from './TidalForestry';
 
 export const COMMISSION_CARD_MANIFEST = new ModuleManifest({
   module: 'commission',
@@ -115,7 +122,9 @@ export const COMMISSION_CARD_MANIFEST = new ModuleManifest({
     [CardName.SPARKFIRE_ECOLOGY]: {Factory: SparkfireEcology}, // XB93
     [CardName.QUANTUM_LEAP]: {Factory: QuantumLeap}, // XB94
     [CardName.GEOMAGNETIC_SYMBIOSIS]: {Factory: GeomagneticSymbiosis, compatibility: 'ares'}, // XB98
-    [CardName.GEOPULSE_ENERGY]: {Factory: GeoPulseEnergy}, // XB99
+    [CardName.GEOPULSE_ENERGY]: {Factory: GeoPulseEnergy, compatibility: 'ares'}, // XB99
+    [CardName.INTERPLANETARY_THINK_TANK]: {Factory: InterplanetaryThinkTank, compatibility: 'turmoil'}, // XB102
+    [CardName.TIDAL_FORESTRY]: {Factory: TidalForestry}, // XB106
   },
   preludeCards: {
   },
@@ -163,6 +172,11 @@ export const COMMISSION_CARD_MANIFEST = new ModuleManifest({
     [CardName.GALILEO_MATRIX]: {Factory: GalileoMatrix}, // XB95
     [CardName.CLOUD_HORIZON_POLITICS]: {Factory: CloudHorizonPolitics, compatibility: ['venus', 'turmoil']}, // XB96
     [CardName.GREEN_EARTH_SURVEY]: {Factory: GreenEarthSurvey}, // XB97
+    [CardName.OUTER_RING_LICHEN_TREE]: {Factory: OuterRingLichenTree}, // XB100
+    [CardName.QUANTUM_PREVIEW]: {Factory: QuantumPreview}, // XB101
+    [CardName.THERMAL_CLOUD_CONDENSATION]: {Factory: ThermalCloudCondensation, compatibility: 'venus'}, // XB103
+    [CardName.METEOR_ENERGY_REFINING]: {Factory: MeteorEnergyRefining}, // XB104
+    [CardName.PLASMA_FURNACE]: {Factory: PlasmaFurnace}, // XB105
   },
   globalEvents: {
   },

@@ -10,21 +10,26 @@ import {cast, fakeCard, formatMessage, runAllActions} from '../../TestingUtils';
 import {testGame} from '../../TestGame';
 
 describe('SparkfireEcology', () => {
-  it('starts with titanium and fighters and scores -2 VP per fighter', () => {
+  it('starts with 47 M€, a Jovian card, titanium, fighters, and -1 TR', () => {
     const [game, player] = testGame(1, {skipInitialShuffling: true});
     const card = new SparkfireEcology();
+    const initialTr = player.terraformRating;
     player.playCorporationCard(card);
     runAllActions(game);
 
     expect(card.type).eq(CardType.CORPORATION);
     expect(card.tags).deep.eq([Tag.SPACE]);
-    expect(card.startingMegaCredits).eq(45);
+    expect(card.startingMegaCredits).eq(47);
     expect(card.resourceType).eq(CardResource.FIGHTER);
     expect(player.titanium).eq(5);
+    expect(player.cardsInHand).has.length(1);
+    expect(player.cardsInHand[0].tags).includes(Tag.JOVIAN);
+    expect(player.terraformRating).eq(initialTr - 1);
     expect(card.resourceCount).eq(5);
     expect(card.getVictoryPoints(player)).eq(-10);
 
     const logs = game.gameLog.map(formatMessage);
+    expect(logs.filter((message) => message === 'blue lost 1 TR')).has.length(1);
     expect(logs.filter((message) => message.includes('gained 5 titanium'))).has.length(1);
     expect(logs.filter((message) => message.includes('added 5 Fighter(s)'))).has.length(1);
   });

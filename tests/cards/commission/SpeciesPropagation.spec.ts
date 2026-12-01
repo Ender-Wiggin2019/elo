@@ -32,7 +32,7 @@ describe('SpeciesPropagation', () => {
   it('has the expected card properties', () => {
     expect(card.type).to.eq(CardType.ACTIVE);
     expect(card.name).to.eq(CardName.SPECIES_PROPAGATION);
-    expect(card.cost).to.eq(11);
+    expect(card.cost).to.eq(12);
     expect(card.tags).to.deep.eq([Tag.ANIMAL]);
     expect(card.resourceType).to.eq(CardResource.ANIMAL);
     expect(card.victoryPoints).to.deep.eq({resourcesHere: {}});
@@ -51,12 +51,12 @@ describe('SpeciesPropagation', () => {
 
   it('offers an optional payment for animal and plant tags, including dual tags', () => {
     player.playedCards.push(card);
-    player.megaCredits = 3;
+    player.megaCredits = 4;
     game.gameLog.length = 0;
 
     const input = cast(churn(() => card.onCardPlayedByAnyPlayer(player, fakeCard({tags: [Tag.ANIMAL, Tag.PLANT]}), player), player), OrOptions);
     expect(input.options).to.have.length(2);
-    expect(cast(input.options[0], SelectOption).title).to.eq('支付3 M€，在此卡上增加1个动物资源');
+    expect(cast(input.options[0], SelectOption).title).to.eq('支付4 M€，在此卡上增加1个动物资源');
     expect(cast(input.options[1], SelectOption).title).to.eq('跳过物种繁衍效果');
 
     cast(input.options[0], SelectOption).cb(undefined);
@@ -66,13 +66,13 @@ describe('SpeciesPropagation', () => {
     expect(card.resourceCount).to.eq(1);
     const resourceLogs = game.gameLog.filter((entry) => formatMessage(entry).includes(`from ${CardName.SPECIES_PROPAGATION}`));
     expect(resourceLogs).to.have.length(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 3 M€ because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
+    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 4 M€ because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
   });
 
   it('triggers for its own play', () => {
     setOxygenLevel(game, 8);
     player.cardsInHand = [card];
-    player.megaCredits = card.cost + 3;
+    player.megaCredits = card.cost + 4;
     player.playCard(card, Payment.of({megacredits: card.cost}));
     runAllActions(game);
 
@@ -82,12 +82,12 @@ describe('SpeciesPropagation', () => {
 
     expect(card.resourceCount).to.eq(1);
     expect(player.megaCredits).to.eq(0);
-    expect(player.game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 3 M€ because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
+    expect(player.game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 4 M€ because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
   });
 
   it('triggers for another player and can be skipped', () => {
     player.playedCards.push(card);
-    player.megaCredits = 3;
+    player.megaCredits = 4;
 
     const input = cast(churn(() => card.onCardPlayedByAnyPlayer(player, fakeCard({tags: [Tag.PLANT]}), player2), player2), OrOptions);
     cast(input.options[0], SelectOption).cb(undefined);
@@ -96,19 +96,19 @@ describe('SpeciesPropagation', () => {
     expect(card.resourceCount).to.eq(1);
     expect(player.megaCredits).to.eq(0);
 
-    player.megaCredits = 3;
+    player.megaCredits = 4;
     const skipInput = cast(churn(() => card.onCardPlayedByAnyPlayer(player, fakeCard({tags: [Tag.ANIMAL]}), player2), player2), OrOptions);
     cast(skipInput.options[1], SelectOption).cb(undefined);
     runAllActions(game);
 
     expect(card.resourceCount).to.eq(1);
-    expect(player.megaCredits).to.eq(3);
+    expect(player.megaCredits).to.eq(4);
   });
 
   it('supports Helion heat payment after choosing to add an animal', () => {
     player.playedCards.push(card);
     player.canUseHeatAsMegaCredits = true;
-    player.heat = 3;
+    player.heat = 4;
     game.gameLog.length = 0;
 
     const input = cast(churn(() => card.onCardPlayedByAnyPlayer(player, fakeCard({tags: [Tag.ANIMAL]}), player), player), OrOptions);
@@ -116,13 +116,13 @@ describe('SpeciesPropagation', () => {
     runAllActions(game);
 
     const payment = cast(player.popWaitingFor(), SelectPayment);
-    payment.cb(Payment.of({heat: 3}));
+    payment.cb(Payment.of({heat: 4}));
 
     expect(player.heat).to.eq(0);
     expect(card.resourceCount).to.eq(1);
     const resourceLogs = game.gameLog.filter((entry) => formatMessage(entry).includes(`from ${CardName.SPECIES_PROPAGATION}`));
     expect(resourceLogs).to.have.length(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 3 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
+    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 4 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
   });
 
   it('waits for Stormcraft heat payment before logging or adding an animal', () => {
@@ -141,7 +141,7 @@ describe('SpeciesPropagation', () => {
     runAllActions(game);
 
     const payment = cast(player.popWaitingFor(), SelectPayment);
-    const heatPayment = cast(payment.cb(Payment.of({heat: 3})), AndOptions);
+    const heatPayment = cast(payment.cb(Payment.of({heat: 4})), AndOptions);
     expect(card.resourceCount).to.eq(0);
     expect(stormcraft.resourceCount).to.eq(2);
     expect(game.gameLog.filter((entry) => formatMessage(entry).includes(`because of ${CardName.SPECIES_PROPAGATION}`))).to.have.length(0);
@@ -153,7 +153,7 @@ describe('SpeciesPropagation', () => {
     expect(player.heat).to.eq(0);
     expect(stormcraft.resourceCount).to.eq(0);
     expect(card.resourceCount).to.eq(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 3 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(0);
+    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 4 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(0);
     expect(game.gameLog.filter((entry) => formatMessage(entry) === "blue removed 2 resource(s) from blue's Stormcraft Incorporated")).to.have.length(1);
   });
 
@@ -165,7 +165,7 @@ describe('SpeciesPropagation', () => {
     runAllActions(game);
     player.playedCards.push(card);
     player.megaCredits = 0;
-    player.heat = 1;
+    player.heat = 2;
     stormcraft.resourceCount = 1;
 
     const input = cast(churn(() => card.onCardPlayedByAnyPlayer(player, fakeCard({tags: [Tag.ANIMAL]}), player), player), OrOptions);
@@ -173,22 +173,22 @@ describe('SpeciesPropagation', () => {
     runAllActions(game);
 
     const payment = cast(player.popWaitingFor(), SelectPayment);
-    const heatPayment = cast(payment.cb(Payment.of({heat: 3})), AndOptions);
+    const heatPayment = cast(payment.cb(Payment.of({heat: 4})), AndOptions);
     expect(card.resourceCount).to.eq(0);
-    expect(player.heat).to.eq(1);
+    expect(player.heat).to.eq(2);
     expect(stormcraft.resourceCount).to.eq(1);
     expect(game.gameLog.filter((entry) => formatMessage(entry).includes(`because of ${CardName.SPECIES_PROPAGATION}`))).to.have.length(0);
 
-    cast(heatPayment.options[0], SelectAmount).cb(1);
+    cast(heatPayment.options[0], SelectAmount).cb(2);
     cast(heatPayment.options[1], SelectAmount).cb(1);
     heatPayment.cb(undefined);
 
     expect(player.heat).to.eq(0);
     expect(stormcraft.resourceCount).to.eq(0);
     expect(card.resourceCount).to.eq(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 1 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
+    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 2 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(1);
     expect(game.gameLog.filter((entry) => formatMessage(entry) === "blue removed 1 resource(s) from blue's Stormcraft Incorporated")).to.have.length(1);
-    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 3 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(0);
+    expect(game.gameLog.filter((entry) => formatMessage(entry) === `blue lost 4 heat because of ${CardName.SPECIES_PROPAGATION}`)).to.have.length(0);
   });
 
   it('logs Luna Trade Federation titanium payment', () => {

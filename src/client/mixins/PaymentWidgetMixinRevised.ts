@@ -180,6 +180,7 @@ export const PaymentWidgetMixin = defineComponent({
           units.microbes = Math.max(units.microbes - 1, 0);
         }
       }
+      units.microbes = Math.max(0, units.microbes - (this.card?.additionalProjectCosts?.reservedMicrobes ?? 0));
       const redsReserve = this.getRedsReserveForCard();
       for (const unit of Object.keys(redsReserve) as Array<SpendableResource>) {
         units[unit] = Math.max(units[unit] - (redsReserve[unit] ?? 0), 0);

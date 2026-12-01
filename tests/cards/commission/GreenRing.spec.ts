@@ -15,6 +15,7 @@ import {AdvancedAlloys} from '../../../src/server/cards/base/AdvancedAlloys';
 import {Resource} from '../../../src/common/Resource';
 import {Payment} from '../../../src/common/inputs/Payment';
 import {Crashlanding} from '../../../src/server/cards/pathfinders/Crashlanding';
+import {CardType} from '../../../src/common/cards/CardType';
 
 
 describe('GreenRing', () => {
@@ -28,15 +29,13 @@ describe('GreenRing', () => {
     player.megaCredits = 100;
   });
 
-  // it('should start with 53 M€ and draw 2 green cards', () => {
-  //   expect(card.startingMegaCredits).to.eq(53);
-  //   // 模拟公司初始抽牌流程
-  //   player.playCorporationCard(card);
-  //   runAllActions(game);
-  //   // 断言手牌多了2张绿卡（AUTOMATED）
-  //   expect(player.cardsInHand.length).to.eq(2);
-  //   expect(player.cardsInHand.filter(c => c.type === CardType.AUTOMATED).length).to.eq(2);
-  // });
+  it('should start with 42 M€ and draw 1 green card', () => {
+    expect(card.startingMegaCredits).to.eq(42);
+    player.playCorporationCard(card);
+    runAllActions(game);
+    expect(player.cardsInHand).has.length(1);
+    expect(player.cardsInHand[0].type).to.eq(CardType.AUTOMATED);
+  });
 
   it('should not act if no valid green/blue card to recycle', () => {
     player.playCorporationCard(card);

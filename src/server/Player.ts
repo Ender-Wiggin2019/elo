@@ -861,6 +861,11 @@ export class Player implements IPlayer {
       }
     }
 
+    if (selectedCard.name === CardName.OUTER_RING_LICHEN_TREE &&
+        this.getSpendable('microbes') - payment.microbes < this.outerRingLichenTreeReservedMicrobes()) {
+      throw new Error('Cannot spend the required microbes to play Outer-Ring Lichen Tree');
+    }
+
     // TODO(kberg): Move this.paymentOptionsForCard to a parameter.
     const paymentOptions = this.paymentOptionsForCard(selectedCard);
     if (payment.meteoricAsteroids > 0 && !paymentOptions.meteoricAsteroids) {
@@ -876,7 +881,7 @@ export class Player implements IPlayer {
 
   private canPayRedsCostAfterPayment(selectedCard: IProjectCard, payment: Payment, reserveUnits: Units): boolean {
     const options = this.affordOptionsForCard(selectedCard);
-    if (options.geothermalSmelterHeat !== true) {
+    if (options.geothermalSmelterHeat !== true && selectedCard.name !== CardName.OUTER_RING_LICHEN_TREE) {
       return true;
     }
 
@@ -1419,6 +1424,7 @@ export class Player implements IPlayer {
       cost,
       ...paymentOptionsForCard,
       reserveUnits: MoonExpansion.adjustedReserveCosts(this, card),
+      reservedMicrobes: card.name === CardName.OUTER_RING_LICHEN_TREE ? this.outerRingLichenTreeReservedMicrobes() : undefined,
       tr: trSource,
     };
   }
@@ -1434,6 +1440,10 @@ export class Player implements IPlayer {
     if (canPlay === false) {
       return false;
     }
+    if (options.reservedMicrobes) {
+      card.additionalProjectCosts = card.additionalProjectCosts ?? {};
+      card.additionalProjectCosts.reservedMicrobes = options.reservedMicrobes;
+    }
     if (canAfford.redsCost > 0) {
       card.additionalProjectCosts = card.additionalProjectCosts ?? {};
       card.additionalProjectCosts.redsCost = canAfford.redsCost;
@@ -1445,6 +1455,15 @@ export class Player implements IPlayer {
       }
     }
     return true;
+  }
+
+  private outerRingLichenTreeReservedMicrobes(): number {
+    const hasAnotherMicrobeSource = this.getResourceCards(CardResource.MICROBE).some((card) =>
+      card.name !== CardName.PSYCHROPHILES &&
+      card.protectedResources !== true &&
+      card.resourceCount >= 2,
+    );
+    return hasAnotherMicrobeSource ? 0 : 2;
   }
 
   /**
@@ -1578,6 +1597,12 @@ export class Player implements IPlayer {
     }
 
     const maxPayable = this.maxSpendable(reserveUnits);
+    if (options.reservedMicrobes) {
+      if (maxPayable.microbes < options.reservedMicrobes) {
+        return Player.CANNOT_AFFORD;
+      }
+      maxPayable.microbes -= options.reservedMicrobes;
+    }
     const redsCost = TurmoilHandler.computeTerraformRatingBump(this, options.tr) * REDS_RULING_POLICY_COST;
     if (redsCost > 0) {
       const usableForRedsCost = this.payingAmount(maxPayable, {});
@@ -1591,8 +1616,8 @@ export class Player implements IPlayer {
     // Reserve the policy cost before valuing the card so the same heat cannot
     // be counted twice by canPlay().
     let maxPayableForCard = maxPayable;
-    const reservesRedsBeforeGeothermalCard = redsCost > 0 && options.geothermalSmelterHeat === true;
-    if (reservesRedsBeforeGeothermalCard) {
+    const reservesRedsBeforeCard = redsCost > 0 && (options.geothermalSmelterHeat === true || options.reservedMicrobes !== undefined);
+    if (reservesRedsBeforeCard) {
       const reservedForReds = this.redsPaymentReserve(maxPayable, redsCost, options);
       if (reservedForReds === undefined) {
         return Player.CANNOT_AFFORD;
@@ -1607,7 +1632,7 @@ export class Player implements IPlayer {
     }
     const usable = this.payingAmount(maxPayableForCard, options);
 
-    const canAfford = (reservesRedsBeforeGeothermalCard ? options.cost : options.cost + redsCost) <= usable;
+    const canAfford = (reservesRedsBeforeCard ? options.cost : options.cost + redsCost) <= usable;
     return {canAfford, redsCost};
   }
 

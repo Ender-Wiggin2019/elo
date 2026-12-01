@@ -113,6 +113,16 @@ export class Deck<T extends ICard> {
     return card;
   }
 
+  public peekOrThrow(logger: Logger): T {
+    this.shuffleIfNecessary(logger);
+    const top = this.drawPile[this.drawPile.length - 1];
+    if (top === undefined) {
+      throw new Error(`Unexpected empty ${this.type} deck`);
+    }
+    logger.cardDrew = true;
+    return top;
+  }
+
   /**
    * @deprecated use drawByConditionOrThrow, or create a safer version of drawByCondition
    */

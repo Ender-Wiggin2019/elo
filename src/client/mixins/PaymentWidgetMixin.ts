@@ -292,6 +292,9 @@ export const PaymentWidgetMixin = {
           amount = Math.max(amount - 1, 0);
         }
       }
+      if (unit === 'microbes') {
+        amount -= this.asModel().card?.additionalProjectCosts?.reservedMicrobes ?? 0;
+      }
       const redsReserve = this.getRedsReserveForCard()[unit] ?? 0;
       return Math.max(amount - redsReserve, 0);
     },

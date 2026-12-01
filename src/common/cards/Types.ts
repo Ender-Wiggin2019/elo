@@ -43,6 +43,8 @@ export type AdditionalProjectCosts = {
   thinkTankResources?: number,
   /** Any resources that need to come off Aeron Genomics to meet global requirements. */
   aeronGenomicsResources?: number,
+  /** Psychrophiles microbes needed by the play effect and unavailable for the card price. */
+  reservedMicrobes?: number,
   /** Any predicted fees required to play this card because Reds are in power. */
   redsCost?: number,
 }

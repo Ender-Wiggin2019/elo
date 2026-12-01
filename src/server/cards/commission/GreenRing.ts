@@ -1,4 +1,5 @@
 import {CardName} from '../../../common/cards/CardName';
+import {CardType} from '../../../common/cards/CardType';
 import {CardRenderer} from '../render/CardRenderer';
 import {CorporationCard} from '../corporation/CorporationCard';
 import {ICard} from '../ICard';
@@ -6,19 +7,21 @@ import {Size} from '../../../common/cards/render/Size';
 import {IPlayer} from '../../IPlayer';
 import {Tag} from '../../../common/cards/Tag';
 import {IProjectCard} from '../IProjectCard';
-import {CardType} from '../../../common/cards/CardType';
 import {isSpecialTile} from '../../boards/Board';
 import {AltSecondaryTag} from '../../../common/cards/render/AltSecondaryTag';
 import {SelectProjectCardToPlay} from '../../inputs/SelectProjectCardToPlay';
 import {TileType} from '../../../common/TileType';
 import {inplaceRemove} from '../../../common/utils/utils';
 
+const STARTING_MEGACREDITS = 42;
+
 export class GreenRing extends CorporationCard implements ICard {
   constructor() {
     super({
       name: CardName.GREENRING,
       tags: [Tag.EARTH],
-      startingMegaCredits: 45,
+      startingMegaCredits: STARTING_MEGACREDITS,
+      behavior: {drawCard: {count: 1, type: CardType.AUTOMATED}},
       // firstAction: {
       //   text: 'Draw 2 green cards',
       //   drawCard: {count: 2, type: CardType.AUTOMATED},
@@ -27,9 +30,9 @@ export class GreenRing extends CorporationCard implements ICard {
       // 行動:回收一张你已打出的绿卡或蓝卡到你手上(但不能已特殊板块或回手牌),之後付費打出,之後棄掉此卡,可以將重播公司
       metadata: {
         cardNumber: 'XB19',
-        description: 'You start with 45 M€.',
+        description: `你起始拥有${STARTING_MEGACREDITS} M€，并抽取1张绿卡。`,
         renderData: CardRenderer.builder((b) => {
-          b.megacredits(45);
+          b.megacredits(STARTING_MEGACREDITS).cards(1, {secondaryTag: AltSecondaryTag.GREEN});
           b.corpBox('action', (ce) => {
             ce.vSpace(Size.SMALL);
             ce.action('付费重新打出一张你已打出的蓝卡或绿卡,不能是放置特殊版块或者回手牌的卡,执行完效果后移除游戏', (eb) => {

@@ -15,25 +15,30 @@ import {SerializedCard} from '../../SerializedCard';
 import {resource as dynamicResourceVictoryPoints} from '../render/DynamicVictoryPoints';
 
 const STARTING_FIGHTERS = 5;
+const STARTING_MEGACREDITS = 47;
 const TRIGGER_TAGS = [Tag.JOVIAN, Tag.MARS, Tag.ANIMAL];
 
 export class SparkfireEcology extends CorporationCard {
   constructor() {
     super({
       name: CardName.SPARKFIRE_ECOLOGY,
-      startingMegaCredits: 45,
+      startingMegaCredits: STARTING_MEGACREDITS,
       resourceType: CardResource.FIGHTER,
       behavior: {
         stock: {titanium: 5},
+        drawCard: {count: 1, tag: Tag.JOVIAN},
+        tr: {start: -1},
       },
       victoryPoints: 'special',
 
       metadata: {
         cardNumber: 'XB93',
-        description: '你起始拥有45 M€、5钛和5个战斗机资源。',
+        description: `起始${STARTING_MEGACREDITS} M€、5钛、1张木星牌和5个战斗机，TR降低1。每个战斗机扣2 VP。`,
         renderData: CardRenderer.builder((b) => {
-          b.megacredits(45).titanium(5).resource(CardResource.FIGHTER, STARTING_FIGHTERS).br;
-          b.vpText('每个战斗机使你少2 VP。').br;
+          b.megacredits(STARTING_MEGACREDITS).titanium(5, {digit: true, size: Size.SMALL})
+            .cards(1, {secondaryTag: Tag.JOVIAN, size: Size.SMALL}).br;
+          b.minus(Size.SMALL).tr(1, {size: Size.SMALL})
+            .resource(CardResource.FIGHTER, {amount: STARTING_FIGHTERS, digit: true, size: Size.SMALL}).br;
           b.effect('每打出1个木星、火星或动物标，可移除1战斗机获得1钛；若无战斗机，可获得3钛并翻面，失去所有效果和标签。', (eb) => {
             eb.tag(Tag.JOVIAN, {size: Size.SMALL}).tag(Tag.MARS, {size: Size.SMALL}).tag(Tag.ANIMAL, {size: Size.SMALL})
               .startEffect.titanium(1, {size: Size.SMALL});

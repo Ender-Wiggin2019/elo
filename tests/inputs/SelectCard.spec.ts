@@ -48,6 +48,20 @@ describe('SelectCard', () => {
       .to.throw(Error, /Card Directed Impactors not found/);
   });
 
+  it('matches each selected name to a separate card before applying the choice', () => {
+    const selection = {type: 'card' as const, cards: [CardName.AQUIFER_PUMPING, CardName.AQUIFER_PUMPING]};
+    const hand = [aquiferPumping, roboticWorkforce];
+    const input = new SelectCard('Discard two cards', 'Discard', hand, {min: 2, max: 2}).andThen(cb);
+    expect(() => input.process(selection)).to.throw();
+    expect(selected).to.be.empty;
+
+    const secondCopy = new AquiferPumping();
+    hand.push(secondCopy);
+    input.process(selection);
+    expect(selected[0]).to.equal(aquiferPumping);
+    expect(selected[1]).to.equal(secondCopy);
+  });
+
   it('Throws error when selected card was not enabled', () => {
     const selectCards = new SelectCard(
       'Select card',

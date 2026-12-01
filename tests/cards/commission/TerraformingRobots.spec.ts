@@ -17,15 +17,15 @@ describe('TerraformingRobots', () => {
   beforeEach(() => {
     card = new TerraformingRobots();
     [game, player] = testGame(1, {skipInitialShuffling: true});
-    player.tagsForTest = {power: 2};
+    player.tagsForTest = {power: 1};
     player.megaCredits = card.cost;
   });
 
   it('has the commissioned card properties', () => {
     expect(card.type).to.eq(CardType.ACTIVE);
-    expect(card.cost).to.eq(12);
+    expect(card.cost).to.eq(10);
     expect(card.tags).to.deep.eq([Tag.POWER, Tag.BUILDING]);
-    expect(card.requirements).to.deep.eq([{tag: Tag.POWER, count: 2}]);
+    expect(card.requirements).to.deep.eq([{tag: Tag.POWER, count: 1}]);
   });
 
   it('offers all four payment and parameter combinations when affordable', () => {
